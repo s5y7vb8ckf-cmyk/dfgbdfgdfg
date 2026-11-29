@@ -229,7 +229,7 @@ body.bg-blue #zikr{background:#14243c!important;color:#fff!important}body.bg-blu
         </div>
 
         <div class="card">
-          <h3>اختبارات سريعة</h3>
+          <h3>الإعدادات المتقدمة</h3><div id="extras" class="grid-2"></div><div id="adjustGrid" class="grid-2"></div><div class="actions"><button class="btn" data-remote="1" onclick="exportSettings()">نسخ احتياطي</button><button class="btn" data-remote="1" onclick="importSettings()">استعادة النسخة</button><button class="btn" data-remote="1" onclick="pickBackground()">خلفية خاصة</button><button class="btn" data-remote="1" onclick="if(window.MosqueNative)MosqueNative.pickAdhan(false)">استيراد الأذان الكامل</button><button class="btn" data-remote="1" onclick="if(window.MosqueNative)MosqueNative.pickAdhan(true)">استيراد أذان الفجر</button><button class="btn" data-remote="1" onclick="checkUpdate()">التحقق من التحديث</button><button class="btn" data-remote="1" onclick="remoteHelp()">إدارة من الجوال</button><button class="btn" data-remote="1" onclick="if(window.MosqueNative)MosqueNative.stopRemote();$('extraStatus').textContent='تم إيقاف الإدارة المحلية'">إيقاف إدارة الجوال</button></div><div id="extraStatus" class="helper"></div></div><div class="card">          <h3>اختبارات سريعة</h3>
           <div class="actions">
             <button class="btn focus-ring" data-remote="1" id="beepBtn" onclick="beep()">تجربة صوت التنبيه</button>
 <button class="btn focus-ring" data-remote="1" onclick="playAnnouncement(0)">تجربة إعلان الفجر</button>
@@ -261,7 +261,7 @@ const verses = [
   ['﴿ وَقُومُوا لِلَّهِ قَانِتِينَ ﴾','سورة البقرة: 238']
 ];
 const adhkar = [["أستغفر الله، أستغفر الله، أستغفر الله", "٣ مرات"], ["اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام", ""], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", ""], ["لا حول ولا قوة إلا بالله، لا إله إلا الله ولا نعبد إلا إياه، له النعمة وله الفضل وله الثناء الحسن", ""], ["لا إله إلا الله مخلصين له الدين ولو كره الكافرون", ""], ["اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد", ""], ["سبحان الله", "٣٣ مرة"], ["الحمد لله", "٣٣ مرة"], ["الله أكبر", "٣٣ مرة"], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", "تمام المائة"], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت وهو على كل شيء قدير", "١٠ مرات بعد الفجر والمغرب", "special"], ["قراءة آية الكرسي: الله لا إله إلا هو الحي القيوم…", "سورة البقرة: ٢٥٥"], ["قراءة سورة الإخلاص: قل هو الله أحد…", ""], ["قراءة سورة الفلق: قل أعوذ برب الفلق…", ""], ["قراءة سورة الناس: قل أعوذ برب الناس…", ""]];
-let cfg = {autoRegion:false,lat:null,lon:null,name:'',city:'Jeddah',country:'Saudi Arabia',msg:'مرحبًا بكم في بيت الله',blank:10,azkar:5,iqamaSound:"voice",volume:50,theme:'',bg:'blue',iq:[20,0,20,15,10,15],friday:''};
+let cfg = {pin:"",adjust:[0,0,0,0,0,0],ramadan:false,imsak:10,tarawih:30,fridayMode:false,khutba:20,eid:false,eidTime:"06:30",hijriShift:0,clockStyle:"digital",autoDim:false,burn:false,notice:"",hadith:true,boot:false,azanFull:false,customBg:"",updateUrl:"",autoRegion:false,lat:null,lon:null,name:'',city:'Jeddah',country:'Saudi Arabia',msg:'مرحبًا بكم في بيت الله',blank:10,azkar:5,iqamaSound:"voice",volume:50,theme:'',bg:'blue',iq:[20,0,20,15,10,15],friday:''};
 try{ Object.assign(cfg, JSON.parse(localStorage.getItem('cfg')||'{}')); }catch(e){}
 let data = {}, busy=false, lastTry=0, lastRegionTry=0, regionBusy=false;
 let lastAnnouncements={}; try{lastAnnouncements=JSON.parse(localStorage.getItem("lastAnnouncements")||"{}")}catch(e){}; let lastBell=0, testStart=0, testBell=false, ac=null, versePointer=0, lastVerseSwap=0;
@@ -276,7 +276,7 @@ function dateTime(d,t){ const a=(t||'').match(/^(\d\d):(\d\d)/); if(!a) return n
 function format12(d){ return d? String(d.getHours()%12||12)+':'+pad(d.getMinutes())+' '+(d.getHours()<12?'ص':'م') : '--:--'; }
 function dateLabel(now){
   const g=now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  const h=now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'});
+  const h=addDate(now,Number(cfg.hijriShift)||0).toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'});
   return g+' • '+h;
 }
 function secondsText(sec){ sec=Math.max(0,Math.floor(sec)); return pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60); }
@@ -285,8 +285,9 @@ function events(d){
   const t=data[day(d)]; if(!t) return [];
   return keys.map((k,i)=>{
     let a = dateTime(d, t[k]||'');
+    if(a) a=new Date(+a+(Number(cfg.adjust?.[i])||0)*60000);
     if(i===2 && d.getDay()===5 && /^\d\d:\d\d$/.test(cfg.friday)) a = dateTime(d, cfg.friday);
-    return {i,a,q:(a && i!==1)? new Date(+a + Number(cfg.iq[i]||0)*60000) : null, n:(i===2 && d.getDay()===5)?'الجمعة':names[i]};
+    return {i,a,q:(a && i!==1)? new Date(+a + (i===2&&d.getDay()===5&&cfg.fridayMode?Number(cfg.khutba):Number(cfg.iq[i]||0))*60000) : null, n:(i===2 && d.getDay()===5)?'الجمعة':names[i]};
   }).filter(x=>x.a);
 }
 function hasCoords(c){return c.lat!==null&&c.lon!==null&&c.lat!==''&&c.lon!==''&&Number.isFinite(Number(c.lat))&&Number.isFinite(Number(c.lon))&&Math.abs(Number(c.lat))<=90&&Math.abs(Number(c.lon))<=180;}
@@ -319,12 +320,12 @@ async function load(){
 function updateVerse(force=false){
   if(!force && Date.now()-lastVerseSwap<10000) return;
   lastVerseSwap=Date.now();
-  versePointer=(versePointer+1)%verses.length;
+  versePointer=(versePointer+1)%slideItems().length;
   const item=$('verseItem');
   item.classList.remove('show');
   setTimeout(()=>{
-    $('verseText').textContent=verses[versePointer][0];
-    $('verseRef').textContent=verses[versePointer][1];
+    $('verseText').textContent=slideItems()[versePointer%slideItems().length][0];
+    $('verseRef').textContent=slideItems()[versePointer%slideItems().length][1];
     item.classList.add('show');
   },200);
 }
@@ -348,7 +349,7 @@ function tick(){
     const e=today.find(x=>x.i===i);
     return `<div class="tile ${next&&next.i===i?'active':''}"><h3>${e?e.n:names[i]}</h3><b>${format12(e?.a)}</b><small>${i===1?'':('الإقامة '+format12(e?.q))}</small></div>`;
   }).join('');
-  $('status').textContent = today.length ? '' : 'اتصل بالإنترنت لتحميل المواقيت';
+  $('status').textContent = today.length ? specialInfo(today,now) : 'اتصل بالإنترنت لتحميل المواقيت'; applyExtras(now);
 
   let active = all.filter(e=>e.q && now>=e.q && now < +e.q + (Number(cfg.blank)+Number(cfg.azkar))*60000).pop();
   let age = active ? (now-active.q)/1000 : 0;
@@ -397,7 +398,8 @@ function toggleSettings(force){
   const el=$('settings');
   const show = typeof force==='boolean' ? force : el.hidden;
   el.hidden = !show;
-  if(show){ populateSettings(); setTimeout(()=>{ focusables()[0]?.focus(); },10); }
+  if(show && cfg.pin && !unlockSettings()){el.hidden=true;return;}
+  if(show){ populateSettings(); populateExtras(); setTimeout(()=>{ const first=focusables()[0];if(first){if(first.tagName==='INPUT')first.readOnly=true;first.focus();} },10); }
   else { $('gear').focus(); }
   tick();
 }
@@ -409,7 +411,7 @@ function moveFocus(step){
   const current=document.activeElement; let i=items.indexOf(current);
   if(i<0) i=0;
   const next=items[(i+step+items.length)%items.length];
-  next.focus(); next.scrollIntoView({block:'nearest',behavior:'smooth'}); return true;
+  if(next.tagName==='INPUT'&&next.type!=='checkbox')next.readOnly=true; next.focus(); next.scrollIntoView({block:'nearest',behavior:'smooth'}); return true;
 }
 function stepSelect(sel,dir){
   if(sel.tagName!=='SELECT') return false;
@@ -418,16 +420,18 @@ function stepSelect(sel,dir){
 }
 function remoteKey(key){
   const panel=$('settings');
-  if(key==='Back' || key==='Menu'){ toggleSettings(panel.hidden); return true; }
+  if(key==='Back' && !panel.hidden && document.activeElement?.tagName==='INPUT' && !document.activeElement.readOnly && document.activeElement.type!=='checkbox'){document.activeElement.readOnly=true;if(window.MosqueNative)MosqueNative.hideKeyboard();return true;} if(key==='Back' || key==='Menu'){ toggleSettings(panel.hidden); return true; }
   if(panel.hidden){
+    if(key==='ArrowLeft'||key==='ArrowRight'){quickIqama(key==='ArrowLeft'?-1:1);return true;}
     if(key==='Enter' || key==='ArrowUp' || key==='ArrowDown' || key==='ArrowLeft' || key==='ArrowRight'){ $('gear').focus(); if(key==='Enter') toggleSettings(true); return true; }
     return false;
   }
   const active=document.activeElement;
-  if(key==='ArrowDown') return moveFocus(1);
-  if(key==='ArrowUp') return moveFocus(-1);
+  if(key==='ArrowDown'){if(active?.tagName==='INPUT')active.readOnly=true;return moveFocus(1);}
+  if(key==='ArrowUp'){if(active?.tagName==='INPUT')active.readOnly=true;return moveFocus(-1);}
   if(key==='Enter'){
     if(active?.tagName==='BUTTON') { active.click(); return true; }
+    if(active?.tagName==='INPUT' && active.type!=='checkbox'){let val=prompt('تعديل الحقل',active.value);if(val!==null)active.value=val;active.readOnly=true;return true;}
     if(active?.type==='checkbox'){ active.click(); return true; }
     if(active?.tagName==='SELECT'){ stepSelect(active,1); return true; }
     return true;
@@ -441,7 +445,7 @@ function remoteKey(key){
   return false;
 }
 function save(){
-  const coords=draftCoords(); if($('autoRegion').checked&&!hasCoords(coords)){$('regionStatus').textContent='أدخل إحداثيات صحيحة أو اختر المدينة';return;} cfg.autoRegion=$('autoRegion').checked; cfg.lat=cfg.autoRegion?Number(coords.lat):null; cfg.lon=cfg.autoRegion?Number(coords.lon):null; $('weather').textContent='--°C';
+  const coords=draftCoords(); if($('autoRegion').checked&&!hasCoords(coords)){$('regionStatus').textContent='أدخل إحداثيات صحيحة أو اختر المدينة';return;} if(!saveExtras())return; cfg.autoRegion=$('autoRegion').checked; cfg.lat=cfg.autoRegion?Number(coords.lat):null; cfg.lon=cfg.autoRegion?Number(coords.lon):null; $('weather').textContent='--°C';
   cfg.name = $('name').value.trim(); cfg.msg = $('msg').value.trim() || 'مرحبًا بكم في بيت الله';
   cfg.city = $('city').value.trim() || 'Jeddah'; cfg.country = $('country').value.trim() || 'Saudi Arabia';
   cfg.blank = Math.max(0,Math.min(60, Number($('blank').value)||0));
@@ -459,7 +463,7 @@ const announcementFiles={0:"fajr-announcement.wav",2:"dhuhr-announcement.wav",3:
 function playAnnouncement(i){
  const volume=$('settings').hidden?cfg.volume:Math.max(0,Math.min(100,Number($('volume').value)||0));
  if(!volume)return;
- try{if(!announcementFiles[i])return;if(announcementAudio)announcementAudio.pause();announcementAudio=new Audio(announcementFiles[i]);announcementAudio.volume=volume/100;announcementAudio.play().catch(()=>{});}catch(e){}
+ try{if(!announcementFiles[i])return;if(announcementAudio)announcementAudio.pause();announcementAudio=new Audio(announcementFiles[i]);announcementAudio.volume=volume/100;announcementAudio.play().catch(()=>{}); if(cfg.azanFull){announcementAudio.addEventListener("ended",()=>{if(window.MosqueNative)MosqueNative.playAdhan(i===0,volume);},{once:true});}}catch(e){}
 }
 let bellAudio;
 function beep(){
@@ -468,6 +472,27 @@ function beep(){
  try{const source=($('settings').hidden?cfg.iqamaSound:$('iqamaSound').value)==='soft'?'iqama-soft.wav':'iqama-announcement.wav';if(bellAudio)bellAudio.pause();bellAudio=new Audio(source);bellAudio.currentTime=0;bellAudio.volume=volume/100;bellAudio.play().catch(()=>{});}catch(e){}
 }
 function demo(){ testStart=Date.now(); testBell=false; toggleSettings(false); tick(); }
+document.addEventListener('click',e=>{if(e.target.matches('#settings input:not([type=checkbox])')){e.target.readOnly=false;}});
+
+const extraFields=[['pin','رقم سري للإعدادات','password'],['ramadan','وضع رمضان','checkbox'],['imsak','الإمساك قبل الفجر (دقيقة)','number'],['tarawih','التراويح بعد إقامة العشاء (دقيقة)','number'],['fridayMode','وضع الجمعة والخطبة','checkbox'],['khutba','مدة الخطبة قبل الإقامة (دقيقة)','number'],['eid','وضع العيد','checkbox'],['eidTime','موعد صلاة العيد','time'],['hijriShift','تعديل التاريخ الهجري (أيام)','number'],['clockStyle','شكل الساعة','select'],['autoDim','خفض السطوع ليلاً','checkbox'],['burn','حماية الشاشة بتحريك العناصر','checkbox'],['notice','إعلان المسجد / الدروس','text'],['hadith','عرض الأحاديث مع الآيات','checkbox'],['boot','محاولة التشغيل بعد الإقلاع','checkbox'],['azanFull','تشغيل الأذان الكامل (بعد استيراد التسجيل)','checkbox'],['updateUrl','رابط صفحة التحديث الرسمية HTTPS','url']];
+const hadithSlides=[['«أحب الأعمال إلى الله أدومها وإن قل»','متفق عليه'],['«الكلمة الطيبة صدقة»','متفق عليه'],['«إنما الأعمال بالنيات»','متفق عليه']];
+function slideItems(){return [...verses,...(cfg.hadith?hadithSlides:[]),...(cfg.notice?[[cfg.notice,'إعلان المسجد']]:[])];}
+function specialInfo(today,now){let a=[];let f=today.find(e=>e.i===0),m=today.find(e=>e.i===4),i=today.find(e=>e.i===5);if(cfg.ramadan){if(f)a.push('الإمساك '+format12(new Date(+f.a-cfg.imsak*60000)));if(m)a.push('الإفطار '+format12(m.a));if(i)a.push('التراويح '+format12(new Date(+i.q+cfg.tarawih*60000)));}if(cfg.eid)a.push('صلاة العيد '+format12(dateTime(now,cfg.eidTime))+' • الله أكبر الله أكبر لا إله إلا الله');if(cfg.fridayMode&&now.getDay()===5)a.push('الجمعة • الخطبة '+cfg.khutba+' دقيقة');return a.join('  |  ');}
+function applyExtras(now){let shell=document.querySelector('.main-shell');if(!shell)return;shell.style.transform=cfg.burn?'translate('+((Math.floor(Date.now()/60000)%3)-1)*2+'px,'+((Math.floor(Date.now()/120000)%3)-1)*2+'px)':'';shell.style.filter=cfg.autoDim&&(now.getHours()<5||now.getHours()>=22)?'brightness(.72)':'';let clock=$('clock');clock.style.fontFamily=cfg.clockStyle==='classic'?'Georgia,serif':'Tahoma,Arial,sans-serif';clock.style.letterSpacing=cfg.clockStyle==='wide'?'.06em':'';shell.style.backgroundImage=cfg.customBg&&cfg.customBg.startsWith('data:image/')?'url("'+cfg.customBg+'")':'';}
+function populateExtras(){let root=$('extras');root.replaceChildren();for(let [id,label,type] of extraFields){let d=document.createElement('div');d.className='field';let l=document.createElement('label');l.textContent=label;let x=document.createElement(type==='select'?'select':'input');x.id='ex_'+id;x.dataset.remote='1';if(type==='select'){for(let [v,t] of [['digital','رقمية'],['classic','كلاسيكية'],['wide','رقمية متباعدة']]){let o=new Option(t,v);x.add(o)}}else x.type=type;if(type==='checkbox')x.checked=!!cfg[id];else x.value=cfg[id]??'';l.htmlFor=x.id;d.append(l,x);root.append(d)}$('adjustGrid').innerHTML=names.map((n,i)=>i===1?'':`<div class="field"><label>تعديل أذان ${n} (+/- دقيقة)</label><input data-remote="1" id="adj${i}" type="number" min="-30" max="30" value="${Number(cfg.adjust[i])||0}"></div>`).join('');}
+function saveExtras(){let draft={};for(let [id,label,type] of extraFields){let x=$('ex_'+id);if(!x)continue;draft[id]=type==='checkbox'?x.checked:type==='number'?Math.max(id==='hijriShift'?-3:0,Math.min(id==='hijriShift'?3:180,Number(x.value)||0)):x.value.trim();}if(draft.pin&&!/^\d{4,8}$/.test(draft.pin)){$('extraStatus').textContent='الرقم السري من 4 إلى 8 أرقام';return false;}Object.assign(cfg,draft);cfg.adjust=names.map((n,i)=>i===1?0:Math.max(-30,Math.min(30,Number($('adj'+i)?.value)||0)));if(window.MosqueNative)MosqueNative.bootEnabled(!!cfg.boot);return true;}
+function unlockSettings(){return prompt('أدخل الرقم السري للإعدادات')===cfg.pin;}
+function quickIqama(delta){if(cfg.pin&&!unlockSettings())return;let now=new Date(),e=events(now).find(e=>e.q&&e.a<=now&&e.q>now);if(!e)return;cfg.iq[e.i]=Math.max(0,Math.min(120,Number(cfg.iq[e.i])+delta));localStorage.setItem('cfg',JSON.stringify(cfg));tick();}
+function exportSettings(){let json=JSON.stringify(cfg);if(window.MosqueNative){MosqueNative.copyBackup(json);$('extraStatus').textContent='تم نسخ الإعدادات إلى الحافظة';}else{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='masjid-settings.json';a.click();}}
+function importSettings(){let raw=prompt('الصق نص النسخة الاحتياطية');if(!raw)return;try{let v=JSON.parse(raw);if(!v||typeof v!=='object'||!Array.isArray(v.iq)||v.iq.length!==6||!Array.isArray(v.adjust)||v.adjust.length!==6)throw Error();for(let k of Object.keys(cfg))if(Object.prototype.hasOwnProperty.call(v,k)&&typeof v[k]===typeof cfg[k])cfg[k]=v[k];localStorage.setItem('cfg',JSON.stringify(cfg));populateSettings();populateExtras();readCache();refreshRegion(true);}catch(e){$('extraStatus').textContent='نسخة غير صالحة';}}
+function pickBackground(){if(window.MosqueNative){MosqueNative.pickBackground();return;}let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let f=i.files[0];if(!f||f.size>2000000)return;let r=new FileReader();r.onload=()=>receiveBackground(r.result);r.readAsDataURL(f)};i.click();}
+function receiveBackground(v){if(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)){cfg.customBg=v;try{localStorage.setItem('cfg',JSON.stringify(cfg));$('extraStatus').textContent='تم حفظ الخلفية';}catch(e){cfg.customBg='';$('extraStatus').textContent='حجم الخلفية كبير';}}}
+function checkUpdate(){let url=$('ex_updateUrl').value;if(!/^https:\/\//.test(url)){$('extraStatus').textContent='أدخل رابط إصدار HTTPS موثوق';return;}if(window.MosqueNative)MosqueNative.openUpdate(url);else window.open(url,'_blank','noopener');}
+function remoteHelp(){if(!window.MosqueNative){$('extraStatus').textContent='متاح على تطبيق أندرويد فقط';return;}if(!cfg.pin){$('extraStatus').textContent='احفظ رقماً سرياً أولاً لتفعيل الإدارة المحلية';return;}MosqueNative.startRemote();}
+function remoteAddress(v){$('extraStatus').textContent=v;}
+function remoteApply(v){try{if(typeof v.notice==='string')cfg.notice=v.notice.slice(0,250);if(typeof v.name==='string'&&v.name.trim())cfg.name=v.name.trim().slice(0,100);if(Array.isArray(v.iq)&&v.iq.length===5){[0,2,3,4,5].forEach((i,j)=>{if(Number.isFinite(v.iq[j]))cfg.iq[i]=Math.max(0,Math.min(120,v.iq[j]));});}if(['blue','white'].includes(v.bg))cfg.bg=v.bg;if(Number.isFinite(v.volume))cfg.volume=Math.max(0,Math.min(100,v.volume));if(v.background&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.background)&&v.background.length<1900000)cfg.customBg=v.background;localStorage.setItem('cfg',JSON.stringify(cfg));tick();}catch(e){}}
+
+
 window.addEventListener('online',()=>{ refreshRegion(true); });
 setInterval(()=>{ if(!busy) load(); }, 3600000);
 setInterval(tick,1000); setInterval(refreshWeather,900000);
