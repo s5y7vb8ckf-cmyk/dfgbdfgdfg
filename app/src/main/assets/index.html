@@ -140,6 +140,8 @@ body.bg-blue #zikr{background:#14243c!important;color:#fff!important}body.bg-blu
 .zikr-line.compact{font-size:min(2.35vw,3.6vh)}
 #zikrRepeat{display:none!important}
 @media(orientation:portrait){#zikr h2{font-size:6vw}.zikr-page-title{font-size:4.7vw}.zikr-line,.zikr-line.compact{font-size:min(5vw,3.5vh);flex-wrap:wrap;padding:1vh 0}.zikr-line small{max-width:100%}#zikrFoot{font-size:3.6vw}}
+
+#settings{background:#f2f5f9;color:#14243c;inset:3vh 3vw;border-radius:20px}#settings .panel-head{background:#14243c;color:white;padding:14px 24px}#settings .helper{color:#64748b}#settings .panel-head .helper{color:#e1e7ef}#settingsTabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;background:white;border-bottom:1px solid #dbe3ec}#settingsTabs button{padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#24364e}#settingsTabs button[aria-selected=true]{background:#14243c;color:#fff}#settings .panel-body{display:block;flex:1;min-height:0;padding:16px 22px}#settings .panel-col{display:contents}#settings .card{background:white;color:#14243c;border:1px solid #dce4ed;margin:0 0 12px;padding:20px;border-radius:14px}#settings .card h3{font-size:21px;margin-bottom:16px}#settings .field label{color:#475569}#settings .field input,#settings .field select{background:#f8fafc;color:#14243c;border-color:#cbd5e1}#settings .btn{background:#e9eef5;color:#14243c;border:1px solid #cbd5e1}#settings .btn.primary{background:#14243c;color:white}#settings .settings-footer{display:flex;gap:12px;padding:12px 22px;background:white;border-top:1px solid #dbe3ec}#settings .settings-footer .primary{flex:1}#settings :focus-visible,#settings :focus{outline:3px solid #7588a4;outline-offset:2px}#settings [hidden]{display:none!important}#settings .remote-help div{background:#f1f5f9;color:#475569}#settings .grid-2{gap:16px}#settings .actions{gap:12px}#settings #extraStatus{padding:4px;color:#475569} @media(orientation:portrait){#settingsTabs{gap:5px;padding:8px}#settingsTabs button{font-size:13px;padding:8px}#settings .panel-body{padding:10px}#settings .card{padding:12px}}
 </style>
 </head>
 <body>
@@ -181,6 +183,7 @@ body.bg-blue #zikr{background:#14243c!important;color:#fff!important}body.bg-blu
       <h2>إعدادات المسجد</h2>
       <div class="helper">مدعوم بالريموت • الأسهم للتنقل • موافق للحفظ أو الفتح</div>
     </div>
+    <nav id="settingsTabs" aria-label="أقسام الإعدادات"></nav>
     <div class="panel-body">
       <div class="panel-col">
         <div class="card">
@@ -244,9 +247,10 @@ body.bg-blue #zikr{background:#14243c!important;color:#fff!important}body.bg-blu
         </div>
       </div>
     </div>
+    <div class="settings-footer" id="settingsFooter"></div>
   </section>
 
-<script>
+<div id="qrBox" hidden style="position:fixed;inset:0;z-index:90;background:#10243e;color:white;text-align:center;padding:4vh;overflow:auto"><h2>إدارة المسجد من الجوال</h2><img id="qrImage" style="width:min(45vh,70vw);background:white;border-radius:12px"><p>امسح الرمز بكاميرا الجوال • نفس شبكة الواي فاي • صالح لعشر دقائق</p><p id="qrLink" dir="ltr" style="overflow-wrap:anywhere"></p><button onclick="closeQR()" id="qrClose" class="btn">إغلاق الاتصال</button></div><script>
 const $ = id => document.getElementById(id);
 const keys = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
 const names = ['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'];
@@ -261,7 +265,7 @@ const verses = [
   ['﴿ وَقُومُوا لِلَّهِ قَانِتِينَ ﴾','سورة البقرة: 238']
 ];
 const adhkar = [["أستغفر الله، أستغفر الله، أستغفر الله", "٣ مرات"], ["اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام", ""], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", ""], ["لا حول ولا قوة إلا بالله، لا إله إلا الله ولا نعبد إلا إياه، له النعمة وله الفضل وله الثناء الحسن", ""], ["لا إله إلا الله مخلصين له الدين ولو كره الكافرون", ""], ["اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد", ""], ["سبحان الله", "٣٣ مرة"], ["الحمد لله", "٣٣ مرة"], ["الله أكبر", "٣٣ مرة"], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", "تمام المائة"], ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، يحيي ويميت وهو على كل شيء قدير", "١٠ مرات بعد الفجر والمغرب", "special"], ["قراءة آية الكرسي: الله لا إله إلا هو الحي القيوم…", "سورة البقرة: ٢٥٥"], ["قراءة سورة الإخلاص: قل هو الله أحد…", ""], ["قراءة سورة الفلق: قل أعوذ برب الفلق…", ""], ["قراءة سورة الناس: قل أعوذ برب الناس…", ""]];
-let cfg = {pin:"",adjust:[0,0,0,0,0,0],ramadan:false,imsak:10,tarawih:30,fridayMode:false,khutba:20,eid:false,eidTime:"06:30",hijriShift:0,clockStyle:"digital",autoDim:false,burn:false,notice:"",hadith:true,boot:false,azanFull:false,customBg:"",updateUrl:"",autoRegion:false,lat:null,lon:null,name:'',city:'Jeddah',country:'Saudi Arabia',msg:'مرحبًا بكم في بيت الله',blank:10,azkar:5,iqamaSound:"voice",volume:50,theme:'',bg:'blue',iq:[20,0,20,15,10,15],friday:''};
+let cfg = {verseSeconds:15,showWeather:true,showVerses:true,azanNotify:true,pin:"",adjust:[0,0,0,0,0,0],ramadan:false,imsak:10,tarawih:30,fridayMode:false,khutba:20,eid:false,eidTime:"06:30",hijriShift:0,clockStyle:"digital",autoDim:false,burn:false,notice:"",hadith:true,boot:false,azanFull:false,customBg:"",updateUrl:"",autoRegion:false,lat:null,lon:null,name:'',city:'Jeddah',country:'Saudi Arabia',msg:'مرحبًا بكم في بيت الله',blank:10,azkar:5,iqamaSound:"voice",volume:50,theme:'',bg:'blue',iq:[20,0,20,15,10,15],friday:''};
 try{ Object.assign(cfg, JSON.parse(localStorage.getItem('cfg')||'{}')); }catch(e){}
 let data = {}, busy=false, lastTry=0, lastRegionTry=0, regionBusy=false;
 let lastAnnouncements={}; try{lastAnnouncements=JSON.parse(localStorage.getItem("lastAnnouncements")||"{}")}catch(e){}; let lastBell=0, testStart=0, testBell=false, ac=null, versePointer=0, lastVerseSwap=0;
@@ -318,7 +322,7 @@ async function load(){
   finally{ busy=false; tick(); }
 }
 function updateVerse(force=false){
-  if(!force && Date.now()-lastVerseSwap<10000) return;
+  if(!force && Date.now()-lastVerseSwap<Math.max(5,Math.min(120,Number(cfg.verseSeconds)||15))*1000) return;
   lastVerseSwap=Date.now();
   versePointer=(versePointer+1)%slideItems().length;
   const item=$('verseItem');
@@ -332,13 +336,13 @@ function updateVerse(force=false){
 function tick(){
   const now=new Date();
   document.body.className=((cfg.theme||'')+' bg-'+(cfg.bg||'blue')).trim();
-  $('mosque').textContent = cfg.name || 'اسم المسجد';
+  $('weather').style.visibility=cfg.showWeather?'visible':'hidden';document.querySelector('.verse-slider').style.visibility=cfg.showVerses?'visible':'hidden';$('mosque').textContent = cfg.name || 'اسم المسجد';
   const hh = now.getHours();
   $('clock').innerHTML = pad(hh%12||12)+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'<span class="period">'+(hh<12?'صباحًا':'مساءً')+'</span>';
   $('date').textContent = dateLabel(now);
   const today=events(now), all=[...events(addDate(now,-1)),...today,...events(addDate(now,1))].filter(e=>e.i!==1);
   $('sunrise').textContent = sunriseText(today);
-  for(const e of today){if(e.i!==1 && now>=e.a && now-e.a<15000 && lastAnnouncements[e.i]!==+e.a){lastAnnouncements[e.i]=+e.a;localStorage.setItem('lastAnnouncements',JSON.stringify(lastAnnouncements));playAnnouncement(e.i);}}
+  for(const e of today){if(e.i!==1 && now>=e.a && now-e.a<15000 && lastAnnouncements[e.i]!==+e.a){lastAnnouncements[e.i]=+e.a;localStorage.setItem('lastAnnouncements',JSON.stringify(lastAnnouncements));if(cfg.azanNotify)playAnnouncement(e.i);}}
   let waiting=all.find(e=>e.a<=now&&e.q>now);
   let next=waiting||all.find(e=>e.a>now);
   let target = waiting ? next.q : next?.a;
@@ -419,7 +423,7 @@ function stepSelect(sel,dir){
   sel.selectedIndex=idx; sel.dispatchEvent(new Event('change',{bubbles:true})); return true;
 }
 function remoteKey(key){
-  const panel=$('settings');
+  const panel=$('settings');if(!$('qrBox').hidden){if(['Back','Menu','Enter'].includes(key))closeQR();return true;}
   if(key==='Back' && !panel.hidden && document.activeElement?.tagName==='INPUT' && !document.activeElement.readOnly && document.activeElement.type!=='checkbox'){document.activeElement.readOnly=true;if(window.MosqueNative)MosqueNative.hideKeyboard();return true;} if(key==='Back' || key==='Menu'){ toggleSettings(panel.hidden); return true; }
   if(panel.hidden){
     if(key==='ArrowLeft'||key==='ArrowRight'){quickIqama(key==='ArrowLeft'?-1:1);return true;}
@@ -474,13 +478,13 @@ function beep(){
 function demo(){ testStart=Date.now(); testBell=false; toggleSettings(false); tick(); }
 document.addEventListener('click',e=>{if(e.target.matches('#settings input:not([type=checkbox])')){e.target.readOnly=false;}});
 
-const extraFields=[['pin','رقم سري للإعدادات','password'],['ramadan','وضع رمضان','checkbox'],['imsak','الإمساك قبل الفجر (دقيقة)','number'],['tarawih','التراويح بعد إقامة العشاء (دقيقة)','number'],['fridayMode','وضع الجمعة والخطبة','checkbox'],['khutba','مدة الخطبة قبل الإقامة (دقيقة)','number'],['eid','وضع العيد','checkbox'],['eidTime','موعد صلاة العيد','time'],['hijriShift','تعديل التاريخ الهجري (أيام)','number'],['clockStyle','شكل الساعة','select'],['autoDim','خفض السطوع ليلاً','checkbox'],['burn','حماية الشاشة بتحريك العناصر','checkbox'],['notice','إعلان المسجد / الدروس','text'],['hadith','عرض الأحاديث مع الآيات','checkbox'],['boot','محاولة التشغيل بعد الإقلاع','checkbox'],['azanFull','تشغيل الأذان الكامل (بعد استيراد التسجيل)','checkbox'],['updateUrl','رابط صفحة التحديث الرسمية HTTPS','url']];
+const extraFields=[['verseSeconds','مدة عرض الآية أو الحديث (ثانية)','number'],['showWeather','إظهار درجة الحرارة','checkbox'],['showVerses','إظهار شريط الآيات والأحاديث','checkbox'],['azanNotify','تشغيل إعلان دخول وقت الأذان','checkbox'],['pin','رقم سري للإعدادات','password'],['ramadan','وضع رمضان','checkbox'],['imsak','الإمساك قبل الفجر (دقيقة)','number'],['tarawih','التراويح بعد إقامة العشاء (دقيقة)','number'],['fridayMode','وضع الجمعة والخطبة','checkbox'],['khutba','مدة الخطبة قبل الإقامة (دقيقة)','number'],['eid','وضع العيد','checkbox'],['eidTime','موعد صلاة العيد','time'],['hijriShift','تعديل التاريخ الهجري (أيام)','number'],['clockStyle','شكل الساعة','select'],['autoDim','خفض السطوع ليلاً','checkbox'],['burn','حماية الشاشة بتحريك العناصر','checkbox'],['notice','إعلان المسجد / الدروس','text'],['hadith','عرض الأحاديث مع الآيات','checkbox'],['boot','محاولة التشغيل بعد الإقلاع','checkbox'],['azanFull','تشغيل الأذان الكامل (بعد استيراد التسجيل)','checkbox'],['updateUrl','رابط صفحة التحديث الرسمية HTTPS','url']];
 const hadithSlides=[['«أحب الأعمال إلى الله أدومها وإن قل»','متفق عليه'],['«الكلمة الطيبة صدقة»','متفق عليه'],['«إنما الأعمال بالنيات»','متفق عليه']];
 function slideItems(){return [...verses,...(cfg.hadith?hadithSlides:[]),...(cfg.notice?[[cfg.notice,'إعلان المسجد']]:[])];}
 function specialInfo(today,now){let a=[];let f=today.find(e=>e.i===0),m=today.find(e=>e.i===4),i=today.find(e=>e.i===5);if(cfg.ramadan){if(f)a.push('الإمساك '+format12(new Date(+f.a-cfg.imsak*60000)));if(m)a.push('الإفطار '+format12(m.a));if(i)a.push('التراويح '+format12(new Date(+i.q+cfg.tarawih*60000)));}if(cfg.eid)a.push('صلاة العيد '+format12(dateTime(now,cfg.eidTime))+' • الله أكبر الله أكبر لا إله إلا الله');if(cfg.fridayMode&&now.getDay()===5)a.push('الجمعة • الخطبة '+cfg.khutba+' دقيقة');return a.join('  |  ');}
 function applyExtras(now){let shell=document.querySelector('.main-shell');if(!shell)return;shell.style.transform=cfg.burn?'translate('+((Math.floor(Date.now()/60000)%3)-1)*2+'px,'+((Math.floor(Date.now()/120000)%3)-1)*2+'px)':'';shell.style.filter=cfg.autoDim&&(now.getHours()<5||now.getHours()>=22)?'brightness(.72)':'';let clock=$('clock');clock.style.fontFamily=cfg.clockStyle==='classic'?'Georgia,serif':'Tahoma,Arial,sans-serif';clock.style.letterSpacing=cfg.clockStyle==='wide'?'.06em':'';shell.style.backgroundImage=cfg.customBg&&cfg.customBg.startsWith('data:image/')?'url("'+cfg.customBg+'")':'';}
 function populateExtras(){let root=$('extras');root.replaceChildren();for(let [id,label,type] of extraFields){let d=document.createElement('div');d.className='field';let l=document.createElement('label');l.textContent=label;let x=document.createElement(type==='select'?'select':'input');x.id='ex_'+id;x.dataset.remote='1';if(type==='select'){for(let [v,t] of [['digital','رقمية'],['classic','كلاسيكية'],['wide','رقمية متباعدة']]){let o=new Option(t,v);x.add(o)}}else x.type=type;if(type==='checkbox')x.checked=!!cfg[id];else x.value=cfg[id]??'';l.htmlFor=x.id;d.append(l,x);root.append(d)}$('adjustGrid').innerHTML=names.map((n,i)=>i===1?'':`<div class="field"><label>تعديل أذان ${n} (+/- دقيقة)</label><input data-remote="1" id="adj${i}" type="number" min="-30" max="30" value="${Number(cfg.adjust[i])||0}"></div>`).join('');}
-function saveExtras(){let draft={};for(let [id,label,type] of extraFields){let x=$('ex_'+id);if(!x)continue;draft[id]=type==='checkbox'?x.checked:type==='number'?Math.max(id==='hijriShift'?-3:0,Math.min(id==='hijriShift'?3:180,Number(x.value)||0)):x.value.trim();}if(draft.pin&&!/^\d{4,8}$/.test(draft.pin)){$('extraStatus').textContent='الرقم السري من 4 إلى 8 أرقام';return false;}Object.assign(cfg,draft);cfg.adjust=names.map((n,i)=>i===1?0:Math.max(-30,Math.min(30,Number($('adj'+i)?.value)||0)));if(window.MosqueNative)MosqueNative.bootEnabled(!!cfg.boot);return true;}
+function saveExtras(){let draft={};for(let [id,label,type] of extraFields){let x=$('ex_'+id);if(!x)continue;draft[id]=type==='checkbox'?x.checked:type==='number'?Math.max(id==='hijriShift'?-3:id==='verseSeconds'?5:0,Math.min(id==='hijriShift'?3:id==='verseSeconds'?120:180,Number(x.value)||0)):x.value.trim();}if(draft.pin&&!/^\d{4,8}$/.test(draft.pin)){$('extraStatus').textContent='الرقم السري من 4 إلى 8 أرقام';return false;}Object.assign(cfg,draft);cfg.adjust=names.map((n,i)=>i===1?0:Math.max(-30,Math.min(30,Number($('adj'+i)?.value)||0)));if(window.MosqueNative)MosqueNative.bootEnabled(!!cfg.boot);return true;}
 function unlockSettings(){return prompt('أدخل الرقم السري للإعدادات')===cfg.pin;}
 function quickIqama(delta){if(cfg.pin&&!unlockSettings())return;let now=new Date(),e=events(now).find(e=>e.q&&e.a<=now&&e.q>now);if(!e)return;cfg.iq[e.i]=Math.max(0,Math.min(120,Number(cfg.iq[e.i])+delta));localStorage.setItem('cfg',JSON.stringify(cfg));tick();}
 function exportSettings(){let json=JSON.stringify(cfg);if(window.MosqueNative){MosqueNative.copyBackup(json);$('extraStatus').textContent='تم نسخ الإعدادات إلى الحافظة';}else{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='masjid-settings.json';a.click();}}
@@ -488,10 +492,19 @@ function importSettings(){let raw=prompt('الصق نص النسخة الاحت�
 function pickBackground(){if(window.MosqueNative){MosqueNative.pickBackground();return;}let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let f=i.files[0];if(!f||f.size>2000000)return;let r=new FileReader();r.onload=()=>receiveBackground(r.result);r.readAsDataURL(f)};i.click();}
 function receiveBackground(v){if(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)){cfg.customBg=v;try{localStorage.setItem('cfg',JSON.stringify(cfg));$('extraStatus').textContent='تم حفظ الخلفية';}catch(e){cfg.customBg='';$('extraStatus').textContent='حجم الخلفية كبير';}}}
 function checkUpdate(){let url=$('ex_updateUrl').value;if(!/^https:\/\//.test(url)){$('extraStatus').textContent='أدخل رابط إصدار HTTPS موثوق';return;}if(window.MosqueNative)MosqueNative.openUpdate(url);else window.open(url,'_blank','noopener');}
-function remoteHelp(){if(!window.MosqueNative){$('extraStatus').textContent='متاح على تطبيق أندرويد فقط';return;}if(!cfg.pin){$('extraStatus').textContent='احفظ رقماً سرياً أولاً لتفعيل الإدارة المحلية';return;}MosqueNative.startRemote();}
-function remoteAddress(v){$('extraStatus').textContent=v;}
-function remoteApply(v){try{if(typeof v.notice==='string')cfg.notice=v.notice.slice(0,250);if(typeof v.name==='string'&&v.name.trim())cfg.name=v.name.trim().slice(0,100);if(Array.isArray(v.iq)&&v.iq.length===5){[0,2,3,4,5].forEach((i,j)=>{if(Number.isFinite(v.iq[j]))cfg.iq[i]=Math.max(0,Math.min(120,v.iq[j]));});}if(['blue','white'].includes(v.bg))cfg.bg=v.bg;if(Number.isFinite(v.volume))cfg.volume=Math.max(0,Math.min(100,v.volume));if(v.background&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.background)&&v.background.length<1900000)cfg.customBg=v.background;localStorage.setItem('cfg',JSON.stringify(cfg));tick();}catch(e){}}
+function remoteHelp(){if(!window.MosqueNative){$('extraStatus').textContent='متاح على تطبيق أندرويد فقط';return;}if(!cfg.pin){$('extraStatus').textContent='احفظ رقماً سرياً أولاً لتفعيل الإدارة المحلية';return;}MosqueNative.startRemote(JSON.stringify(cfg));}
+function remoteAddress(v,qr){$('extraStatus').textContent=v;if(qr){$('qrBox').hidden=false;$('qrImage').src=qr;$('qrLink').textContent=v;clearTimeout(window.qrTimeout);window.qrTimeout=setTimeout(closeQR,600000);}}function closeQR(){ $('qrBox').hidden=true;if(window.MosqueNative)MosqueNative.stopRemote();}
+function remoteApply(v){try{let d={...cfg};for(let k of ['name','msg','city','country','notice'])if(typeof v[k]==='string')d[k]=v[k].slice(0,250);for(let k of ['ramadan','fridayMode','eid','autoDim','burn','hadith','boot','azanFull','autoRegion','showWeather','showVerses','azanNotify'])if(typeof v[k]==='boolean')d[k]=v[k];for(let [k,min,max] of [['verseSeconds',5,120],['blank',0,60],['azkar',0,30],['volume',0,100],['imsak',0,180],['tarawih',0,180],['khutba',0,180],['hijriShift',-3,3]])if(Number.isFinite(v[k]))d[k]=Math.max(min,Math.min(max,v[k]));for(let [k,allowed] of [['bg',['blue','white']],['theme',['','blue','mint','night']],['iqamaSound',['voice','soft']],['clockStyle',['digital','classic','wide']]])if(allowed.includes(v[k]))d[k]=v[k];for(let k of ['friday','eidTime'])if(typeof v[k]==='string'&&(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v[k])||!v[k]))d[k]=v[k];for(let [k,min,max] of [['iq',0,120],['adjust',-30,30]])if(Array.isArray(v[k])&&v[k].length===6&&v[k].every(Number.isFinite))d[k]=v[k].map((n,i)=>i===1?0:Math.max(min,Math.min(max,n)));if(v.pin=== ''||/^\d{4,8}$/.test(v.pin||''))d.pin=v.pin;if(typeof v.updateUrl==='string'&&(!v.updateUrl||/^https:\/\//.test(v.updateUrl)))d.updateUrl=v.updateUrl;if(d.autoRegion){if(!hasCoords(v))throw Error();d.lat=Number(v.lat);d.lon=Number(v.lon);}else{d.lat=null;d.lon=null;}if(v.customBg===''||typeof v.customBg==='string'&&v.customBg.length<1900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.customBg))d.customBg=v.customBg;localStorage.setItem('cfg',JSON.stringify(d));cfg=d;if(window.MosqueNative)MosqueNative.bootEnabled(!!cfg.boot);readCache();populateSettings();populateExtras();tick();refreshRegion(true);$('extraStatus').textContent='تم حفظ إعدادات الجوال';}catch(e){$('extraStatus').textContent='تعذر حفظ إعدادات الجوال';}}
 
+
+
+
+const tabs32=['المسجد والموقع','الصلاة والإقامة','المظهر','الصوت','المناسبات','المحتوى','الإدارة','الاختبارات'];let tab32=0;
+function section32(title,tab){let d=document.createElement('div');d.className='card';d.dataset.tab=tab;let h=document.createElement('h3');h.textContent=title;d.append(h);document.querySelector('#settings .panel-body').append(d);return d;}
+function init32(){let cards=[...document.querySelectorAll('#settings .panel-body .card')];cards[0].dataset.tab=0;cards[1].dataset.tab=1;cards[2].dataset.tab=7;cards[3].dataset.tab=2;cards[4].dataset.tab=6;cards[5].dataset.tab=7;let prayer=section32('مدة الصلاة والأذكار',1),sound=section32('التنبيهات والصوت',3),season=section32('رمضان والجمعة والعيد',4),content=section32('الآيات والأحاديث والإعلانات',5);for(let [dest,ids] of [[prayer,['blank','azkar']],[sound,['iqamaSound','volume']],[season,['friday']]]){let grid=document.createElement('div');grid.className='grid-2';dest.append(grid);for(let id of ids)grid.append($(id).closest('.field'));}let adjustment=section32('تعديل مواقيت الأذان',1);adjustment.append($('adjustGrid'));let extra=$('extras');extra.style.display='contents';let destinations={};for(let [i,title] of [[2,'خيارات العرض'],[3,'خيارات الصوت'],[4,'خيارات المناسبات'],[5,'خيارات المحتوى'],[6,'الأمان والنظام']]){let d=section32(title,i);let g=document.createElement('div');g.className='grid-2';g.id='extra32_'+i;d.append(g);destinations[i]=g;}let footer=$('settingsFooter');footer.append($('saveBtn'),$('closeBtn'));let nav=$('settingsTabs');tabs32.forEach((title,i)=>{let b=document.createElement('button');b.textContent=title;b.dataset.remote='1';b.onclick=()=>show32(i);nav.append(b)});show32(0);}
+function distribute32(){let map={clockStyle:2,autoDim:2,burn:2,showWeather:2,azanFull:3,azanNotify:3,ramadan:4,imsak:4,tarawih:4,fridayMode:4,khutba:4,eid:4,eidTime:4,hijriShift:4,notice:5,hadith:5,verseSeconds:5,showVerses:5,pin:6,boot:6,updateUrl:6};for(let x of [...$('extras').children]){let id=x.querySelector('input,select').id.slice(3);$('extra32_'+(map[id]||6)).append(x);} }
+function show32(i){tab32=i;document.querySelectorAll('#settings [data-tab]').forEach(x=>x.hidden=Number(x.dataset.tab)!==i);[...$('settingsTabs').children].forEach((x,j)=>x.setAttribute('aria-selected',j===i?'true':'false'));document.querySelector('#settings .panel-body').scrollTop=0;}
+init32();const populateOriginal32=populateExtras;populateExtras=function(){for(let el of document.querySelectorAll('[id^=extra32_]'))el.replaceChildren();populateOriginal32();distribute32();show32(tab32);};
 
 window.addEventListener('online',()=>{ refreshRegion(true); });
 setInterval(()=>{ if(!busy) load(); }, 3600000);
