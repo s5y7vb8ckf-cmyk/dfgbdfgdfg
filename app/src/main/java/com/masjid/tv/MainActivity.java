@@ -86,18 +86,23 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_BACK:
                 return "Back";
             case KeyEvent.KEYCODE_DPAD_UP:
+            case 103: case 268:
                 return "ArrowUp";
             case KeyEvent.KEYCODE_DPAD_DOWN:
+            case 108: case 269:
                 return "ArrowDown";
             case KeyEvent.KEYCODE_DPAD_LEFT:
+            case 105: case 270:
                 return "ArrowLeft";
             case KeyEvent.KEYCODE_DPAD_RIGHT:
+            case 106: case 271:
                 return "ArrowRight";
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_SPACE:
+            case 28: case 96: case 272:
                 return "Enter";
             default:
                 return null;
