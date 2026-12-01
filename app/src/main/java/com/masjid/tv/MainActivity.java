@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_SPACE:
-            case 28: case 96: case 272:
+            case 28: case 272:
                 return "Enter";
             default:
                 return null;
