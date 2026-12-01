@@ -17,6 +17,10 @@ public class MainActivity extends Activity {
         w = new WebView(this);
         w.getSettings().setJavaScriptEnabled(true);
         w.getSettings().setDomStorageEnabled(true);
+        w.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_DEFAULT);
+        w.getSettings().setSupportZoom(false);
+        w.getSettings().setBuiltInZoomControls(false);
+        w.getSettings().setDisplayZoomControls(false);
         w.getSettings().setMediaPlaybackRequiresUserGesture(false);
         w.getSettings().setAllowFileAccessFromFileURLs(false);
         w.getSettings().setAllowUniversalAccessFromFileURLs(true);
