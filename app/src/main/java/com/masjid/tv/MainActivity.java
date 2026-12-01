@@ -68,34 +68,51 @@ public class MainActivity extends Activity {
 
     private boolean sendRemoteKey(String key){
         if(w!=null){
-            w.evaluateJavascript("remoteKey('"+key+"')", null);
+            w.requestFocus();
+            // Keep focus on WebView and route Android remote keys directly to
+            // the app navigation function. X96 boxes may expose alternate keycodes.
+            String js = "if(typeof remoteKey==='function'){remoteKey("+org.json.JSONObject.quote(key)+");}";
+            w.evaluateJavascript(js, null);
             return true;
         }
         return false;
     }
 
+    private String normalizeRemoteKey(int k){
+        switch(k){
+            case KeyEvent.KEYCODE_MENU:
+            case KeyEvent.KEYCODE_SETTINGS:
+                return "Menu";
+            case KeyEvent.KEYCODE_BACK:
+                return "Back";
+            case KeyEvent.KEYCODE_DPAD_UP:
+                return "ArrowUp";
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                return "ArrowDown";
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                return "ArrowLeft";
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                return "ArrowRight";
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_SPACE:
+                return "Enter";
+            default:
+                return null;
+        }
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e){
-        int k=e.getKeyCode();
-        if(e.getAction()==KeyEvent.ACTION_DOWN){
-            switch(k){
-                case KeyEvent.KEYCODE_MENU:
-                    return sendRemoteKey("Menu");
-                case KeyEvent.KEYCODE_BACK:
-                    return sendRemoteKey("Back");
-                case KeyEvent.KEYCODE_DPAD_UP:
-                    return sendRemoteKey("ArrowUp");
-                case KeyEvent.KEYCODE_DPAD_DOWN:
-                    return sendRemoteKey("ArrowDown");
-                case KeyEvent.KEYCODE_DPAD_LEFT:
-                    return sendRemoteKey("ArrowLeft");
-                case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    return sendRemoteKey("ArrowRight");
-                case KeyEvent.KEYCODE_DPAD_CENTER:
-                case KeyEvent.KEYCODE_ENTER:
-                case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                    return sendRemoteKey("Enter");
+        String key=normalizeRemoteKey(e.getKeyCode());
+        if(key!=null){
+            if(e.getAction()==KeyEvent.ACTION_DOWN){
+                sendRemoteKey(key);
+                return true;
             }
+            if(e.getAction()==KeyEvent.ACTION_UP) return true;
         }
         return super.dispatchKeyEvent(e);
     }
